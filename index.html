@@ -167,15 +167,6 @@
     .poster-slide {
       min-width: 100%;
     }
-    <div class="poster-slide">
-  <img src="poster-battery.png" alt="YUGVI Mobility Battery Swap Poster" />
-</div>
-<div class="poster-slide">
-  <img src="poster-process.png" alt="YUGVI Mobility How It Works Poster" />
-</div>
-<div class="poster-slide">
-  <img src="poster-app.png" alt="YUGVI One App Registration Poster" />
-</div>
     .poster-slide img {
       width: 100%;
       max-height: 460px;
@@ -196,6 +187,25 @@
     }
     .slider-btn.prev { left: 14px; }
     .slider-btn.next { right: 14px; }
+    .slider-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+    }
+    .slider-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: rgba(16, 33, 25, 0.7);
+      cursor: pointer;
+    }
+    .slider-dot.active {
+      background: var(--accent);
+    }
 
     .workspace-grid {
       margin-top: 28px;
@@ -270,6 +280,11 @@
       color: var(--muted);
       font-size: 0.9rem;
     }
+
+    @media (max-width: 720px) {
+      .nav-links { gap: 12px; font-size: 0.88rem; }
+      .poster-slide img { max-height: 280px; }
+    }
   </style>
 </head>
 <body>
@@ -333,12 +348,12 @@
     </div>
   </section>
 
-  <!-- Posters Slider & IP-Safe Workspace (Between Model and Progress) -->
+  <!-- Posters Slider & IP-Safe Workspace -->
   <section id="posters">
     <div class="container">
       <div class="section-title">
         <h2>Campaign Posters &amp; Workspace</h2>
-        <p>Sakhi Hub highlights and an IP-protected R&amp;D bench preview.</p>
+        <p>Sakhi Hub highlights, battery swap flow, app registration, and an IP-protected R&amp;D bench preview.</p>
       </div>
 
       <div class="poster-slider">
@@ -346,10 +361,24 @@
           <div class="poster-slide">
             <img src="poster-sakhi.png" alt="YUGVI Mobility Sakhi Hub Poster" />
           </div>
-          <!-- भविष्य में दूसरा पोस्टर जोड़ना हो तो नीचे एक और .poster-slide लगा दें -->
+          <div class="poster-slide">
+            <img src="poster-battery.png" alt="YUGVI Mobility Battery Swap Poster" />
+          </div>
+          <div class="poster-slide">
+            <img src="poster-process.png" alt="YUGVI Mobility How It Works Poster" />
+          </div>
+          <div class="poster-slide">
+            <img src="poster-app.png" alt="YUGVI One App Registration Poster" />
+          </div>
         </div>
         <button type="button" class="slider-btn prev" onclick="movePoster(-1)" aria-label="Previous poster">&#8249;</button>
         <button type="button" class="slider-btn next" onclick="movePoster(1)" aria-label="Next poster">&#8250;</button>
+        <div class="slider-dots" aria-label="Poster slides">
+          <button type="button" class="slider-dot active" onclick="goToPoster(0)" aria-label="Slide 1"></button>
+          <button type="button" class="slider-dot" onclick="goToPoster(1)" aria-label="Slide 2"></button>
+          <button type="button" class="slider-dot" onclick="goToPoster(2)" aria-label="Slide 3"></button>
+          <button type="button" class="slider-dot" onclick="goToPoster(3)" aria-label="Slide 4"></button>
+        </div>
       </div>
 
       <div class="workspace-grid">
@@ -409,12 +438,23 @@
 
   <script>
     let posterIdx = 0;
-    function movePoster(step) {
+    function renderPoster() {
       const track = document.querySelector('#posters .poster-track');
-      const count = document.querySelectorAll('#posters .poster-slide').length;
-      if (!track || count <= 1) return;
-      posterIdx = (posterIdx + step + count) % count;
+      const slides = document.querySelectorAll('#posters .poster-slide');
+      const dots = document.querySelectorAll('#posters .slider-dot');
+      if (!track || !slides.length) return;
       track.style.transform = `translateX(-${posterIdx * 100}%)`;
+      dots.forEach((dot, idx) => dot.classList.toggle('active', idx === posterIdx));
+    }
+    function movePoster(step) {
+      const count = document.querySelectorAll('#posters .poster-slide').length;
+      if (!count) return;
+      posterIdx = (posterIdx + step + count) % count;
+      renderPoster();
+    }
+    function goToPoster(idx) {
+      posterIdx = idx;
+      renderPoster();
     }
     setInterval(() => movePoster(1), 4500);
   </script>
